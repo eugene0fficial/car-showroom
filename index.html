@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luxury Car Showroom</title>
+    <meta name="description" content="" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+    <script type="module" crossorigin src="./assets/index-CfJQi9jg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BujBuA9f.css">
+    <style>
+      h1, h2, h3, h4, h5, h6 {
+        line-height: 1.15;
+      }
+
+      p {
+        line-height: 1.6;
+      }
+
+      .leading-none {
+        line-height: 1.1 !important;
+      }
+
+      .text-\[12vw\],
+      .md\:text-\[14vw\],
+      .lg\:text-\[16vw\] {
+        line-height: 1.08 !important;
+      }
+
+      @media (max-width: 768px) {
+        .text-\[12vw\],
+        .md\:text-\[14vw\],
+        .lg\:text-\[16vw\] {
+          font-size: clamp(2.25rem, 11vw, 4.5rem) !important;
+        }
+      }
+
+      #video-showcase .overlay-text {
+        display: none !important;
+      }
+
+      /* Increase hero car size by 50% */
+      .w-\[50vw\] {
+        width: 75vw !important;
+      }
+      .max-w-\[500px\] {
+        max-width: 750px !important;
+      }
+
+      /* Move "Driven by Excellence" text higher - only in hero section */
+      section:first-of-type .bottom-\[15\%\] {
+        bottom: 40% !important;
+      }
+
+      /* Move VELVET background text higher - only in hero section */
+      section:first-of-type > .absolute.inset-0.flex.items-center.justify-center .text-\[12vw\] {
+        transform: translateY(-25vh) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Video playlist with cycling
+      const videoPlaylist = [
+        './videos/vid 1.mp4',
+        './videos/vid 2.mp4',
+        './videos/vid 3.mp4',
+        './videos/vid 4.mp4',
+        './videos/vid 5.mp4',
+        './videos/vid 6.mp4',
+        './videos/vid 7.mp4',
+        './videos/vid 8.mp4'
+      ];
+      let currentVideoIndex = 0;
+      let videoElement = null;
+      let forwardBtn = null;
+
+      function playNextVideo() {
+        currentVideoIndex = (currentVideoIndex + 1) % videoPlaylist.length;
+        if (videoElement) {
+          videoElement.src = videoPlaylist[currentVideoIndex];
+          videoElement.load();
+          videoElement.play().catch(() => {});
+        }
+      }
+
+      function skipToNextVideo() {
+        playNextVideo();
+      }
+
+      // Create forward button SVG icon
+      const forwardSvg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+          <polygon points="5 4 15 12 5 20 5 4"></polygon>
+          <line x1="19" x2="19" y1="5" y2="19"></line>
+        </svg>
+      `;
+
+      // Track if CEO card has been customized
+      let ceoCardCustomized = false;
+
+      const observer = new MutationObserver((mutations, obs) => {
+        const video = document.querySelector('#video-showcase video');
+        const controlsContainer = document.querySelector('#video-showcase .flex.items-center.gap-4');
+        
+        if (video && !videoElement) {
+          videoElement = video;
+          // Set initial video
+          video.src = videoPlaylist[currentVideoIndex];
+          video.loop = false; // Disable loop for cycling
+          video.load();
+          video.play().catch(() => {});
+          
+          // Listen for video end to play next
+          video.addEventListener('ended', playNextVideo);
+        }
+
+        // Add forward button if controls exist and button doesn't
+        if (controlsContainer && !forwardBtn) {
+          forwardBtn = document.createElement('button');
+          forwardBtn.className = 'w-12 h-12 flex items-center justify-center bg-white/10 backdrop-blur-sm border border-white/30 rounded-full text-white transition-all duration-300 hover:bg-white/20 hover:scale-110 active:scale-95';
+          forwardBtn.setAttribute('aria-label', 'Next Video');
+          forwardBtn.innerHTML = forwardSvg;
+          forwardBtn.addEventListener('click', skipToNextVideo);
+          controlsContainer.appendChild(forwardBtn);
+        }
+
+        // Customize the first card in the About section to show CEO image
+        if (!ceoCardCustomized) {
+          // Try multiple selectors to find the card grid
+          const grids = document.querySelectorAll('.grid.md\\:grid-cols-3');
+          grids.forEach(grid => {
+            if (ceoCardCustomized) return;
+            
+            // Look for feature-card-image class or cards with aspect-[3/4]
+            const cards = grid.querySelectorAll('.feature-card-image, .relative.aspect-\\[3\\/4\\], [class*="aspect-"]');
+            
+            if (cards.length > 0) {
+              const firstCard = cards[0];
+              const img = firstCard.querySelector('img');
+              
+              if (img && !img.src.includes('me.PNG')) {
+                // Replace image
+                img.src = './me.PNG';
+                img.alt = 'The CEO';
+                img.style.objectPosition = 'center top';
+                
+                // Find and update text in the card
+                const textContainers = firstCard.querySelectorAll('.absolute');
+                textContainers.forEach(container => {
+                  const nameEl = container.querySelector('p.font-semibold, .font-sans.font-semibold, h3');
+                  const descEl = container.querySelector('p.text-white\\/60, p:not(.font-semibold)');
+                  
+                  if (nameEl) {
+                    nameEl.innerHTML = '<span style="color: #d4af37;">Eugene</span>';
+                  }
+                  if (descEl) {
+                    descEl.innerHTML = '<strong style="color: #d4af37;">The CEO</strong><br><span style="font-size: 0.75rem; opacity: 0.8; font-style: italic;">Driving excellence, one vision at a time.</span>';
+                  }
+                });
+                
+                ceoCardCustomized = true;
+              }
+            }
+          });
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    </script>
+  </body>
+</html>
